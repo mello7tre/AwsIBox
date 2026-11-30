@@ -10,10 +10,12 @@ global:
         OriginMtlsCertificate.IBOX_PCO:
           IBOX_PARAMETER:
             - _OriginMtlsCertificate:
-                Description: 'empty for mapped value - none to disable'
+                Description: 'empty for mapped value - none to disable - yes to enable - any other value to override cert arn'
           IBOX_CONDITION:
             - _OriginMtlsCertificate:
                 get_condition('', 'not_equals', 'none', f'{IBOX_RESNAME}OriginMtlsCertificate')
+            - _OriginMtlsCertificateYes:
+                get_condition('', 'equals', 'yes', f'{IBOX_RESNAME}OriginMtlsCertificate')
         OriginMtlsCertificate: 'none'
         AcmCertificate: 'yes'
         Create.IBOX_AUTO_PO:
@@ -76,9 +78,9 @@ global:
                       - IBOX_IFVALUE
                       - Ref('AWS::NoValue')
                     ClientCertificateArn: If(
-                      f"{IBOX_RESNAME}OriginMtlsCertificateOverride",
-                      Ref(f"{IBOX_RESNAME}OriginMtlsCertificate"),
-                      get_endvalue('CloudFrontmTLSCertificateArn'))
+                      f"{IBOX_RESNAME}OriginMtlsCertificateYes",
+                      get_endvalue('CloudFrontmTLSCertificateArn'),
+                      Ref(f"{IBOX_RESNAME}OriginMtlsCertificate"))
                 OriginAccessControlId.IBOX_AUTO_P:
                   AllowedValues: ["", "Always", "Conditional", "Never"]
                 OriginAccessControlId.IBOX_PCO:
