@@ -9,7 +9,7 @@ Https: &https
   Port: 443
   Protocol: HTTPS
   SslPolicy.IBOX_AUTO_PO: {}
-  SslPolicy: ELBSecurityPolicy-2016-08
+  SslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
 
 External: &external
   DefaultActions:
