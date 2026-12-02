@@ -1,23 +1,5 @@
 global:
   EventsRule:
-    - EC2StartTagged:
-        Description: 'Cron based invocation of LambdaEC2StartStopTagged - Start'
-        State: 'DISABLED'
-        ScheduleExpression: 'cron(00 6 ? * mon-fri *)'
-        Targets:
-          - LambdaEC2StartStopTagged:
-              Arn: GetAtt('LambdaEC2StartStopTagged', 'Arn')
-              Id: 'TargetFunction-01'
-              Input: '{"Action": "start"}'
-    - EC2StopTagged:
-        Description: 'Cron based invocation of LambdaEC2StartStopTagged - Stop'
-        State: 'DISABLED'
-        ScheduleExpression: 'cron(0 19 * * ? *)'
-        Targets:
-          - LambdaEC2StartStopTagged:
-              Arn: GetAtt('LambdaEC2StartStopTagged', 'Arn')
-              Id: 'TargetFunction-01'
-              Input: '{"Action": "stop"}'
     - EC2Notification:
         Description: 'EC2 Instance State-change Notification'
         State: 'ENABLED'
@@ -188,6 +170,27 @@ global:
                   - 'route53:ListResourceRecordSets'
                 Effect: Allow
                 Resource: 'arn:aws:route53:::*'
+  SchedulerSchedule:
+    - EC2TaggedStart:
+        Description: 'Cron based invocation of LambdaEC2StartStopTagged - Start'
+        FlexibleTimeWindow:
+          Mode: "OFF"
+        ScheduleExpression: 'cron(03 6 * * ? *)'
+        ScheduleExpressionTimezone: Europe/Rome
+        State: 'DISABLED'
+        Target:
+            Arn: GetAtt('LambdaEC2StartStopTagged', 'Arn')
+            Input: '{"Action": "start"}'
+    - EC2TaggedStop:
+        Description: 'Cron based invocation of LambdaEC2StartStopTagged - Stop'
+        FlexibleTimeWindow:
+          Mode: "OFF"
+        ScheduleExpression: 'cron(03 22 * * ? *)'
+        ScheduleExpressionTimezone: Europe/Rome
+        State: 'DISABLED'
+        Target:
+            Arn: GetAtt('LambdaEC2StartStopTagged', 'Arn')
+            Input: '{"Action": "stop"}'
   SNSTopic:
     - ASGNotificationR53:
         NOOP: True
