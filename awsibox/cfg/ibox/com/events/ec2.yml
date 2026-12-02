@@ -84,14 +84,6 @@ global:
         Runtime: python3.13
         Timeout: 30
   LambdaPermission:
-    - EC2StartStopTaggedEventsRuleEC2StartTagged:
-        FunctionName: GetAtt('LambdaEC2StartStopTagged', 'Arn')
-        Principal: events.amazonaws.com
-        SourceArn: GetAtt("EventsRuleEC2StartTagged", 'Arn')
-    - EC2StartStopTaggedEventsRuleEC2StopTagged:
-        FunctionName: GetAtt('LambdaEC2StartStopTagged', 'Arn')
-        Principal: events.amazonaws.com
-        SourceArn: GetAtt("EventsRuleEC2StopTagged", 'Arn')
     - ServiceDiscoveryEventsRuleEC2Notification:
         FunctionName: GetAtt('LambdaServiceDiscovery', 'Arn')
         Principal: events.amazonaws.com
