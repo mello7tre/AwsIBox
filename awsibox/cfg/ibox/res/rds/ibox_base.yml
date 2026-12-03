@@ -41,7 +41,7 @@ global:
               IBOX_RESNAME: RecordSet
               IBOX_LINKED_OBJ_NAME: IBOX_RESNAME
             Type: RDS
-            For: ["External", "Internal"]
+            For: ["External", "Internal", "InternalEnv"]
         IBOX_PARAMETER:
           - IBOX_MAPNAME.AllocatedStorage:
               Description: 'Storage Size in GB - empty for mapped value'

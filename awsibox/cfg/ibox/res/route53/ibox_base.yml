@@ -15,3 +15,6 @@ global:
   Route53RecordSet:
     - IBOX_BASE:
         IBOX_ENABLED: False
+        IBOX_OUTPUT:
+          - _:
+              Value: Ref(IBOX_RESNAME)

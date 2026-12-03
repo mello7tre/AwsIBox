@@ -36,8 +36,21 @@ global:
         <<: *private
         Enabled: 'yes'
         HostedZoneConfig:
-            Comment: Sub('${EnvShort} private zone ${AWS::Region}')
+            Comment: Sub('Internal ${AWS::Region} private zone')
         Name: Sub(cfg.HostedZoneNamePrivate)
+        VPCs:
+          - Vpc1:
+              VPCId: ImportValue('VpcId')
+              VPCRegion: Ref('AWS::Region')
+    - PrivateEnv:
+        Create: 'yes'
+        IBOX_OUTPUT:
+          - _:
+              Value: Ref(IBOX_RESNAME)
+              Export: Export(IBOX_RESNAME)
+        HostedZoneConfig:
+          Comment: Sub('Internal ${AWS::Region} ${EnvShort} private zone')
+        Name: Sub(cfg.HostedZoneNamePrivateEnv)
         VPCs:
           - Vpc1:
               VPCId: ImportValue('VpcId')
