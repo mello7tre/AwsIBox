@@ -52,7 +52,7 @@ global:
           - Vpc1:
               VPCId: ImportValue('VpcId')
               VPCRegion: Ref('AWS::Region')
-    - PrivateEnv:
+    - PrivateInternalEnv:
         IBOX_OUTPUT:
           - _:
               Value: get_endvalue(f"{IBOX_RESNAME}Name")

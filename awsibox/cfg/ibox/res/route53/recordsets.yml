@@ -30,8 +30,8 @@ ZoneInternal: &zone_internal
 
 ZoneInternalEnv: &zone_internal_env
   HostedZoneId: >-
-      Ref("HostedZonePrivateEnv") if "PrivateEnv" in getattr(cfg, "Route53HostedZone", []) else ImportValue('Route53HostedZonePrivateEnvId')
-  Name: Sub('${AWS::StackName}.${EnvRole}.%s' % cfg.HostedZoneNamePrivateEnv)
+      Ref("Route53HostedZonePrivateInternalEnv") if "PrivateInternalEnv" in getattr(cfg, "Route53HostedZone", []) else ImportValue('Route53HostedZonePrivateInternalEnvId')
+  Name: Sub('${AWS::StackName}.${EnvRole}.%s' % cfg.HostedZoneNamePrivateInternalEnv)
 
 LoadBalancer: &loadbalancer
   AliasTarget: &loadbalancer_alias_target
