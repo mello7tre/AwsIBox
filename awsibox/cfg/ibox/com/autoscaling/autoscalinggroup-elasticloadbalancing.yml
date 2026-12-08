@@ -153,3 +153,6 @@ global:
     - EC2Internal:
         IBOX_ENABLED: True
         Condition: LoadBalancerInternal
+    - EC2InternalEnv:
+        IBOX_ENABLED: True
+        Condition: LoadBalancerExternalOrInternal

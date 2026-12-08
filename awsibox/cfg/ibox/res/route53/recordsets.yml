@@ -151,6 +151,11 @@ global:
         AliasTarget:
           <<: *loadbalancer_alias_target
           DNSName: GetAtt(f"LoadBalancer{cfg.LoadBalancerType}Internal", "DNSName")
+    - EC2InternalEnv:
+        <<: [*zone_internal_env, *loadbalancer, *base_internal]
+        AliasTarget:
+          <<: *loadbalancer_alias_target
+          DNSName: GetAtt(f"LoadBalancer{cfg.LoadBalancerType}Internal", "DNSName")
     - ECSExternal:
         <<: [*zone_external, *loadbalancer, *base_external]
         AliasTarget:
@@ -161,6 +166,11 @@ global:
             get_subvalue('dualstack.${1E}', f'LoadBalancerApplicationInternalDNS', 'LoadBalancerApplicationStack'))
     - ECSInternal:
         <<: [*zone_internal, *loadbalancer, *base_internal]
+        AliasTarget:
+          <<: *loadbalancer_alias_target
+          DNSName: get_subvalue('dualstack.${1E}', f'LoadBalancerApplicationInternalDNS', 'LoadBalancerApplicationStack')
+    - ECSInternalEnv:
+        <<: [*zone_internal_env, *loadbalancer, *base_internal]
         AliasTarget:
           <<: *loadbalancer_alias_target
           DNSName: get_subvalue('dualstack.${1E}', f'LoadBalancerApplicationInternalDNS', 'LoadBalancerApplicationStack')
@@ -182,6 +192,9 @@ global:
     - CCHInternal:
         <<: [*zone_internal, *cch]
         IBOX_RESNAME: RecordSetInternal
+    - CCHInternalEnv:
+        <<: [*zone_internal_env, *cch]
+        IBOX_RESNAME: RecordSetInternalEnv
     - CCHReadOnlyExternal:
         <<: [*zone_external, *cchreadonly]
         IBOX_RESNAME: RecordSetExternalRO
@@ -189,6 +202,10 @@ global:
     - CCHReadOnlyInternal:
         <<: [*zone_internal, *cchreadonly]
         IBOX_RESNAME: RecordSetInternalRO
+        Name: Sub('${AWS::StackName}.${EnvRole}_ro.%s' % cfg.HostedZoneNamePrivate)
+    - CCHReadOnlyInternalEnv:
+        <<: [*zone_internal_env, *cchreadonly]
+        IBOX_RESNAME: RecordSetInternalEnvRO
         Name: Sub('${AWS::StackName}.${EnvRole}_ro.%s' % cfg.HostedZoneNamePrivate)
     - ApiGatewayDomainNameGlobal: *apigatewaydomainnameglobal
     - ApiGatewayDomainNameRegional: *apigatewaydomainnameregional

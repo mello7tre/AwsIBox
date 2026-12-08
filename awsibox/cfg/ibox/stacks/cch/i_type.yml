@@ -7,7 +7,11 @@ global:
         IBOX_ENABLED: True
     - CCHInternal:
         IBOX_ENABLED: True
+    - CCHInternalEnv:
+        IBOX_ENABLED: True
     - CCHReadOnlyExternal:
         IBOX_ENABLED: True
     - CCHReadOnlyInternal:
+        IBOX_ENABLED: True
+    - CCHReadOnlyInternalEnv:
         IBOX_ENABLED: True
