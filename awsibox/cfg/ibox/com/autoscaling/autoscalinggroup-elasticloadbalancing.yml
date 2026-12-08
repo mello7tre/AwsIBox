@@ -155,4 +155,4 @@ global:
         Condition: LoadBalancerInternal
     - EC2InternalEnv:
         IBOX_ENABLED: True
-        Condition: LoadBalancerExternalOrInternal
+        Condition: LoadBalancerInternal

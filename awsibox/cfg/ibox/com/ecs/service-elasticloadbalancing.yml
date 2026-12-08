@@ -135,7 +135,7 @@ global:
         Condition: LoadBalancerApplicationInternal
     - ECSInternalEnv:
         IBOX_ENABLED: True
-        Condition: LoadBalancerApplicationExternalOrInternal
+        Condition: LoadBalancerApplicationInternal
   ECSService:
     - IBOX_BASE:
         LoadBalancers:
