@@ -1,4 +1,5 @@
 Public: &public
+  IBOX_RESNAME: HostedZone.IBOX_INDEXNAME
   IBOX_PARAMETER:
     - Route53.IBOX_RESNAME.Enabled:
         Description: 'Create Zone - can be created in only one Region - empty for default based on mapping'
@@ -8,14 +9,23 @@ Public: &public
     - _:
         get_condition("", "equals", "yes", f"Route53{IBOX_RESNAME}Enabled")
   IBOX_OUTPUT:
+    - HostedZoneName.IBOX_INDEXNAME:
+        Condition: None
+        Value: get_endvalue(f"Route53{IBOX_RESNAME}Name")
     - HostedZoneId.IBOX_INDEXNAME:
         Condition: None
         Value: If(IBOX_RESNAME, Ref(IBOX_RESNAME), get_endvalue(f"Route53{IBOX_RESNAME}Id"))
         Export: Export(f"HostedZoneId{IBOX_INDEXNAME}")
   Condition: IBOX_RESNAME
+  Enabled: 'no'
+  Id: none
 
 Private: &private
+  IBOX_RESNAME: HostedZone.IBOX_INDEXNAME
   IBOX_OUTPUT:
+    - HostedZoneName.IBOX_INDEXNAME:
+        Condition: None
+        Value: get_endvalue(f"Route53{IBOX_RESNAME}Name")
     - HostedZoneId.IBOX_INDEXNAME:
         Condition: None
         Value: Ref(IBOX_RESNAME)
@@ -43,11 +53,12 @@ global:
               VPCId: ImportValue('VpcId')
               VPCRegion: Ref('AWS::Region')
     - PrivateEnv:
-        Create: 'yes'
         IBOX_OUTPUT:
           - _:
+              Value: get_endvalue(f"{IBOX_RESNAME}Name")
+          - _Id:
               Value: Ref(IBOX_RESNAME)
-              Export: Export(IBOX_RESNAME)
+              Export: Export(f"{IBOX_RESNAME}Id")
         HostedZoneConfig:
           Comment: Sub('Internal ${AWS::Region} ${EnvShort} private zone')
         Name: Sub(cfg.HostedZoneNamePrivateEnv)
