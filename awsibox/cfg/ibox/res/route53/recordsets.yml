@@ -152,7 +152,7 @@ global:
           <<: *loadbalancer_alias_target
           DNSName: GetAtt(f"LoadBalancer{cfg.LoadBalancerType}Internal", "DNSName")
     - EC2InternalEnv:
-        <<: [*zone_internal_env, *loadbalancer, *base_internal]
+        <<: [*zone_internal_env, *loadbalancer]
         AliasTarget:
           <<: *loadbalancer_alias_target
           DNSName: GetAtt(f"LoadBalancer{cfg.LoadBalancerType}Internal", "DNSName")
@@ -170,7 +170,7 @@ global:
           <<: *loadbalancer_alias_target
           DNSName: get_subvalue('dualstack.${1E}', f'LoadBalancerApplicationInternalDNS', 'LoadBalancerApplicationStack')
     - ECSInternalEnv:
-        <<: [*zone_internal_env, *loadbalancer, *base_internal]
+        <<: [*zone_internal_env, *loadbalancer]
         AliasTarget:
           <<: *loadbalancer_alias_target
           DNSName: get_subvalue('dualstack.${1E}', f'LoadBalancerApplicationInternalDNS', 'LoadBalancerApplicationStack')
