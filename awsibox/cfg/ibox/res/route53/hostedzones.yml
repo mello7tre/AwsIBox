@@ -61,7 +61,7 @@ global:
               Export: Export(f"{IBOX_RESNAME}Id")
         HostedZoneConfig:
           Comment: Sub('Internal ${AWS::Region} ${EnvShort} private zone')
-        Name: Sub(cfg.HostedZoneNamePrivateEnv)
+        Name: Sub(cfg.HostedZoneNamePrivateInternalEnv)
         VPCs:
           - Vpc1:
               VPCId: ImportValue('VpcId')
