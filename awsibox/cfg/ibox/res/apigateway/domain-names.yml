@@ -6,6 +6,7 @@ global:
         EndpointConfiguration:
           Types:
             - 'EDGE'
+        SecurityPolicy: SecurityPolicy_TLS13_1_2_FIPS_PFS_PQ_2025_09
     - Regional:
         IBOX_ENABLED: True
         DomainName: Sub('api.%s' % cfg.HostedZoneNameRegionEnv)
@@ -13,3 +14,4 @@ global:
           Types:
             - 'REGIONAL'
         RegionalCertificateArn: get_endvalue('RegionalCertificateArn')
+        SecurityPolicy: SecurityPolicy_TLS13_1_2_FIPS_PFS_PQ_2025_09
