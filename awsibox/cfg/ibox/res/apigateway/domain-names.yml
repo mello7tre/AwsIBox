@@ -3,6 +3,7 @@ global:
     - Global:
         CertificateArn: get_endvalue('GlobalCertificateArn')
         DomainName: Sub('saas-apis.%s' % cfg.HostedZoneNameEnv)
+        EndpointAccessMode: BASIC
         EndpointConfiguration:
           Types:
             - 'EDGE'
@@ -10,6 +11,7 @@ global:
     - Regional:
         IBOX_ENABLED: True
         DomainName: Sub('api.%s' % cfg.HostedZoneNameRegionEnv)
+        EndpointAccessMode: BASIC
         EndpointConfiguration:
           Types:
             - 'REGIONAL'
