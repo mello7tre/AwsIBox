@@ -4,6 +4,18 @@ IBoxLoader: !include
 global:
   RDSDBParameterGroup:
     - Base:
+        Parameters.IBOX_CUSTOM_OBJ:
+          IBOX_PARAMETER:
+            - IBOX_MAPNAME.IBOX_RESNAME:
+                Description: Empty for mapped value - none to disable
+          IBOX_CONDITION:
+            - IBOX_MAPNAME.IBOX_RESNAME.Override:
+                get_condition("", "not_equals", f"{IBOX_MAPNAME}{IBOX_RESNAME}", "")
+          Value: >-
+            If(
+              f"{IBOX_MAPNAME}{IBOX_RESNAME}Override",
+              get_endvalue(f"{IBOX_MAPNAME}{IBOX_RESNAME}"),
+              get_endvalue(f"{IBOX_MAPNAME}{IBOX_CUSTOM_OBJ_INDEX}"))
         Parameters:
           character_set_server: utf8
           collation_server: utf8_general_ci

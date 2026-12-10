@@ -1091,10 +1091,12 @@ def auto_get_props(
                 # If there is a key ending with {propname}.IBOX_PCO process it
                 _try_PCO_in_obj(key[ibox_pco])
 
-        def _proc_custom_obj(base_rootdict, key_value, mapname, propname):
-            values = []
+        def _proc_custom_obj(base_rootdict, key_value, mapname, propname, prop_is_dict):
+            values = {} if prop_is_dict else []
+
             if not base_rootdict:
                 base_rootdict = getattr(cfg, f"{mapname}IBOX_CUSTOM_OBJ{propname}")
+
             if isinstance(key_value, dict):
                 my_iter = iter(key_value.items())
                 is_dict = True
@@ -1103,14 +1105,20 @@ def auto_get_props(
                 is_dict = False
 
             for n, v in my_iter:
+                n_original = n
                 rootdict = {"Value": v}
+                if isinstance(n, str):
+                    # snake_case to Pascal
+                    n = n.replace("_", " ").title().replace(" ", "")
                 obj_title = n if is_dict else v
+
                 if isinstance(v, dict):
                     # Conf property can be used to process every keys in a different way,
                     # Ex overriding Value key or adding IBOX_PARAMETER and so on...
                     rootdict.update(v.get("Conf", {}))
                     v = v.get("Value", v)
                     obj_title = f"{n}Value"
+
                 rootdict.update(base_rootdict)
                 obj = IBOX_Custom_Obj(
                     obj_title.translate(
@@ -1126,26 +1134,32 @@ def auto_get_props(
                 # set IBOX_RESNAME and IBOX_MAPNAME to call _populate like auto_get_props
                 cfg.BUILD_ENVS.IBOX_RESNAME = obj_title
                 cfg.BUILD_ENVS.IBOX_MAPNAME = f"{mapname}{propname}"
-                cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_INDEX = n
+                cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_INDEX = n_original
                 # populate OBJ
                 _populate(obj, rootdict=rootdict, mapname=cfg.BUILD_ENVS.IBOX_MAPNAME)
                 # restore IBOX_RESNAME and IBOX_MAPNAME
                 cfg.BUILD_ENVS.IBOX_RESNAME = IBOX_RESNAME_SAVE
                 cfg.BUILD_ENVS.IBOX_MAPNAME = IBOX_MAPNAME_SAVE
 
-                value = getattr(obj, "Value")
-
-                # trick to prepend a value
-                value_ex = getattr(obj, "ValuePrepend", None)
-                if value_ex:
-                    values.append(value_ex)
-
-                if v == "IBOX_IFCONDVALUE":
-                    condname = f"{mapname}{propname}{n}"
-                    add_obj(get_condition(condname, "not_equals", "IBOX_IFCONDVALUE"))
-                    values.append(If(condname, value, Ref("AWS::NoValue")))
+                if prop_is_dict:
+                    value = getattr(obj, "Value")
+                    values[n] = value
                 else:
-                    values.append(value)
+                    value = getattr(obj, "Value")
+
+                    # trick to prepend a value
+                    value_ex = getattr(obj, "ValuePrepend", None)
+                    if value_ex:
+                        values.append(value_ex)
+
+                    if v == "IBOX_IFCONDVALUE":
+                        condname = f"{mapname}{propname}{n}"
+                        add_obj(
+                            get_condition(condname, "not_equals", "IBOX_IFCONDVALUE")
+                        )
+                        values.append(If(condname, value, Ref("AWS::NoValue")))
+                    else:
+                        values.append(value)
 
             # save result in env variable for later use
             cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_RESULT = values
@@ -1248,6 +1262,9 @@ def auto_get_props(
         # Allowed object properties
         props = list(vars(obj)["propnames"])
         props.extend(vars(obj)["attributes"])
+
+        # map obj propnames to props types
+        props_types = {n: obj.props.get(n) for n in props}
 
         # needed by IBOX_BASE used on Resource Properties
         if key.get("IBOX_BASE_REF"):
@@ -1352,9 +1369,17 @@ def auto_get_props(
                     value = ibox_eval(key[ibox_code_key])
                 # set value
                 elif isinstance(key_value, (list, dict)) and ibox_custom_obj in key:
-                    # to process a list like a custom obj
+                    # IBOX_CUSTOM_OBJ: to process a list or a dict like a custom obj
+                    prop_type = props_types.get(propname)
+                    prop_is_dict = False
+                    if (
+                        isinstance(prop_type, tuple)
+                        and isinstance(prop_type[0], type)
+                        and prop_type[0].__name__ == "dict"
+                    ):
+                        prop_is_dict = True
                     value = _proc_custom_obj(
-                        key[ibox_custom_obj], key_value, mapname, propname
+                        key[ibox_custom_obj], key_value, mapname, propname, prop_is_dict
                     )
                 elif isinstance(key_value, dict):
                     if res_obj_type == "AWS::CloudFormation::CustomResource":
