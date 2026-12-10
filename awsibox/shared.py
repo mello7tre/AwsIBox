@@ -1143,7 +1143,7 @@ def auto_get_props(
 
                 if prop_is_dict:
                     value = getattr(obj, "Value")
-                    values[n] = value
+                    values[n_original] = value
                 else:
                     value = getattr(obj, "Value")
 
