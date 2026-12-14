@@ -1,0 +1,63 @@
+IBoxLoader: !include
+  - com/elasticloadbalancing/v2-listener.yml
+  - com/elasticloadbalancing/hostedzoneid.yml
+  - com/lambda/layers.yml
+
+global:
+  StackName: r-i-manage
+  ElasticLoadBalancingV2TargetGroup**:
+    - InfraInfo:
+        Targets:
+          - LambdaInfraInfo:
+              Id: GetAtt("LambdaInfraInfo", "Arn")
+        TargetType: lambda
+  ElasticLoadBalancingV2ListenerRule**:
+    - InfraInfo:
+        Actions:
+          - 1:
+              Type: forward
+              TargetGroupArn: Ref("ElasticLoadBalancingV2TargetGroupInfraInfo")
+        Conditions:
+          - Host:
+              Field: host-header
+              Values:
+                - Sub('*${EnvRole}.*')
+        ListenerArn: get_expvalue(f"ListenerHttpsDefaultInternal", "LoadBalancerApplicationStack")
+        Priority: 1
+  IAMPolicy:
+    - LambdaInfraInfo:
+        Roles:
+          - Ref('RoleLambdaInfraInfo')
+        PolicyDocument:
+          Statement:
+            - 1:
+                Action:
+                  - 'cloudformation:DescribeStack*'
+                  - 'cloudformation:ListStacks'
+                  - 'ecs:ListClusters'
+                  - 'ecs:ListServices'
+                  - 'ecs:DescribeServices'
+                  - 'events:ListRules'
+                  - 'application-autoscaling:DescribeScalableTargets'
+                Effect: Allow
+                Resource: '*'
+  Lambda:
+    - InfraInfo:
+        Architectures:
+          - arm64
+        Code:
+          ZipFile: InfraInfo
+        Description: 'Infrastracture Informations'
+        Layers:
+          - LambdaLayerVersionPythonArm64IboxStacksOps
+        MemorySize: 512
+        Runtime: python3.13
+        Timeout: 60
+  LambdaPermission:
+    - InfraInfo:
+        IBOX_ENABLED: True
+        FunctionName: GetAtt('LambdaInfraInfo', 'Arn')
+        Principal: elasticloadbalancing.amazonaws.com
+  Route53RecordSet:
+    - LBDExternalLoadBalancerInternal:
+        IBOX_ENABLED: True        
