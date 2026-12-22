@@ -147,6 +147,8 @@ global:
               Value: ${Iops}
         AllocatedStorage: 50
         AllowMajorVersionUpgrade: true
+        ApplyImmediately.IBOX_AUTO_PO: {}
+        ApplyImmediately: true
         DBInstanceClass: db.t3.micro
         DBName.IBOX_CODE: If(f"{IBOX_REFNAME}DBInstanceSkipProperties", Ref("AWS::NoValue"), get_endvalue(IBOX_CURNAME))
         DBName: dbname
