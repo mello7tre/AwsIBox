@@ -75,12 +75,21 @@ global:
               Values.IBOX_CUSTOM_OBJ:
                 Value.IBOX_PCO:
                   IBOX_PARAMETER:
-                    - IBOX_REFNAME.Values.IBOX_RESNAME:
+                    - IBOX_MAPNAME.IBOX_RESNAME:
                         Description: "Empty for mapped value"
                   IBOX_OUTPUT:
-                    - IBOX_REFNAME.Values.IBOX_RESNAME:
-                        Value: get_endvalue(f"{IBOX_REFNAME}Values{IBOX_RESNAME}")
-                Value: get_endvalue(f"{IBOX_REFNAME}Values{IBOX_RESNAME}")
+                    - IBOX_MAPNAME.IBOX_RESNAME:
+                        Value: get_endvalue(f"{IBOX_MAPNAME}{IBOX_RESNAME}")
+                Value: get_endvalue(f"{IBOX_MAPNAME}{IBOX_RESNAME}")
+              RegexValues.IBOX_CUSTOM_OBJ:
+                Value.IBOX_PCO:
+                  IBOX_PARAMETER:
+                    - IBOX_MAPNAME.IBOX_RESNAME:
+                        Description: "Empty for mapped value"
+                  IBOX_OUTPUT:
+                    - IBOX_MAPNAME.IBOX_RESNAME:
+                        Value: get_endvalue(f"{IBOX_MAPNAME}{IBOX_RESNAME}")
+                Value: get_endvalue(f"{IBOX_MAPNAME}{IBOX_RESNAME}")
         Priority.IBOX_AUTO_PO: {}
 
   ElasticLoadBalancingV2TargetGroup:
