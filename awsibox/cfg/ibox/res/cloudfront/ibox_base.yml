@@ -80,10 +80,16 @@ global:
                   IBOX_CONDITION:
                     - IBOX_REFNAME.UseVPCOrigin:
                         get_condition('', 'equals', 'yes', 'no')
+                  OriginProtocolPolicy.IBOX_PCO:
+                    IBOX_CONDITION:
+                      - IBOX_REFNAME.OriginMtlsCertificate:
+                          And(
+                            Condition(f"{IBOX_RESNAME}OriginMtlsCertificate"),
+                            get_condition("", "equals", "https-only", IBOX_CURNAME))
                   OriginProtocolPolicy: https-only
                   OriginMtlsConfig:
                     IBOX_IF:
-                      - _OriginMtlsCertificate
+                      - IBOX_REFNAME.OriginMtlsCertificate
                       - IBOX_IFVALUE
                       - Ref('AWS::NoValue')
                     ClientCertificateArn: If(
