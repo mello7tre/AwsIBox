@@ -16,6 +16,15 @@ global:
                 get_condition('', 'not_equals', 'none', f'{IBOX_RESNAME}OriginMtlsCertificate')
             - _OriginMtlsCertificateYes:
                 get_condition('', 'equals', 'yes', f'{IBOX_RESNAME}OriginMtlsCertificate')
+          IBOX_OUTPUT:
+            - _OriginMtlsCertificate:
+                Value: If(
+                         f"{IBOX_RESNAME}OriginMtlsCertificateYes",
+                         get_endvalue('CloudFrontmTLSCertificateArn'),
+                         If(
+                           f"{IBOX_RESNAME}OriginMtlsCertificate",
+                           Ref(f"{IBOX_RESNAME}OriginMtlsCertificate"),
+                           'none'))
         OriginMtlsCertificate: 'none'
         AcmCertificate: 'yes'
         Create.IBOX_AUTO_PO:
