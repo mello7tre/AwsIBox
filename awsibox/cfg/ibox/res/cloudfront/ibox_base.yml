@@ -17,7 +17,7 @@ global:
             - _OriginMtlsCertificateYes:
                 get_condition('', 'equals', 'yes', f'{IBOX_RESNAME}OriginMtlsCertificate')
           IBOX_OUTPUT:
-            - _OriginMtlsCertificate:
+            - _OriginMtlsCertificateArn:
                 Value: If(
                          f"{IBOX_RESNAME}OriginMtlsCertificateYes",
                          get_endvalue('CloudFrontmTLSCertificateArn'),
