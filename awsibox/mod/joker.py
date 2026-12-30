@@ -77,11 +77,6 @@ def Joker(key, module, cls):
             # Always enable obj, as source obj can have key IBOX_ENABLED False
             v["IBOX_ENABLED"] = True
 
-            # Uncomment to use old method: auto_get_props
-            # auto_get_props(obj, mapname=source_obj, indexname=n)
-            # #reset obj title, if changed by IBOX_TITLE key
-            # obj.title = resname
-
         # autocreate condition
         if v.get("Create"):
             add_obj(

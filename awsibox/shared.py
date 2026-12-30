@@ -728,8 +728,6 @@ def import_lambda(name, code=None):
 def auto_get_props(
     obj,
     mapname="",
-    key=None,
-    rootdict=None,
     indexname="",
     linked_obj_name="",
     linked_obj_index="",
@@ -1462,7 +1460,15 @@ def auto_get_props(
         except Exception:
             pass
 
-    _populate(obj, key, mapname, rootdict)
+    # End auto_get_props method
+    kwargs = {"key": None, "mapname": mapname, "rootdict": None}
+
+    if isinstance(mapname, dict):
+        kwargs["rootdict"] = mapname
+        kwargs["mapname"] = ""
+
+    _populate(obj, **kwargs)
+
     return obj
 
 

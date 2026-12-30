@@ -158,7 +158,7 @@ def SG_SecurityGroupRules(groupname, ingresses):
                 if "LoadBalancerPort" in v
                 else v["Port"],
             }
-            kwargs = {"rootdict": sg_rootdict}
+            kwargs = {"mapname": sg_rootdict}
         else:
             sg_rootdict = v
             kwargs = {}
