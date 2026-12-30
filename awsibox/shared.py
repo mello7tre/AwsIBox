@@ -731,7 +731,6 @@ def auto_get_props(
     key=None,
     rootdict=None,
     indexname="",
-    remapname="",
     linked_obj_name="",
     linked_obj_index="",
     res_obj_type=None,
@@ -740,8 +739,6 @@ def auto_get_props(
     cfg.BUILD_ENVS.IBOX_PROPNAME = ""
     if "IBOX_MAPNAME" not in cfg.BUILD_ENVS or mapname:
         cfg.BUILD_ENVS.IBOX_MAPNAME = mapname
-    if "IBOX_REMAPNAME" not in cfg.BUILD_ENVS or remapname:
-        cfg.BUILD_ENVS.IBOX_REMAPNAME = remapname
     if "IBOX_INDEXNAME" not in cfg.BUILD_ENVS or indexname:
         cfg.BUILD_ENVS.IBOX_INDEXNAME = indexname
     if "IBOX_LINKED_OBJ_NAME" not in cfg.BUILD_ENVS or linked_obj_name:
