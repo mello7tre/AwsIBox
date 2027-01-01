@@ -86,14 +86,9 @@ def parse_ibox_key(value, conf={}):
 
 def get_endvalue(
     param,
-    ssm=False,
     condition=False,
     nocondition=False,
     nolist=False,
-    inlist=False,
-    split=False,
-    issub=False,
-    strout=False,
     fixedvalues=None,
     mapinlist=False,
     no_check_for_mappedvalues=False,
@@ -132,14 +127,8 @@ def get_endvalue(
         else:
             raise ValueError(f"{param} not present in mappedvalues.")
 
-        if strout is True and isinstance(value, int):
-            value = str(value)
-
         if nolist is True and isinstance(value, list):
             value = ",".join(value)
-
-        if issub:
-            value = Sub(value)
 
         return value
 
@@ -165,12 +154,6 @@ def get_endvalue(
         )
     else:
         value = _get_overridevalue(param, value)
-
-    if split is not False:
-        value = Select(split, Split(",", value))
-
-    if inlist is not False:
-        value = Select(inlist, value)
 
     return value
 
@@ -346,6 +329,8 @@ def get_condition(
             ]
 
         return override_list
+
+    # begin method get_condition
 
     if not key:
         key = cond_name
