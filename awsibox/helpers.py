@@ -1,11 +1,6 @@
 import os
 import string
 from random import SystemRandom
-from troposphere import (
-    If,
-    Ref,
-)
-
 from . import cfg, logger
 from .values import ibox_eval
 
@@ -54,17 +49,6 @@ def import_user_data(name):
     except Exception as e:
         logger.error(f"Error importing user-data {name}: {e}")
         exit(1)
-
-
-def change_obj_data(obj, find, value):
-    if isinstance(obj, list):
-        for n, v in enumerate(obj):
-            change_obj_data(obj[n], find, value)
-    elif isinstance(obj, If):
-        obj_if = obj.data["Fn::If"]
-        for n, v in enumerate(obj_if):
-            if isinstance(v, Ref) and v.data["Ref"] == find:
-                obj_if[n] = value
 
 
 def gen_random_string():
