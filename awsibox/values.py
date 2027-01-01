@@ -90,7 +90,6 @@ def get_endvalue(
     nocondition=False,
     nolist=False,
     fixedvalues=None,
-    mapinlist=False,
     no_check_for_mappedvalues=False,
     add_override=True,
 ):
@@ -133,9 +132,6 @@ def get_endvalue(
         return value
 
     value = _get_value()
-
-    if mapinlist is not False:
-        value = Select(mapinlist, value)
 
     if condition or nocondition:
         if condition is True or nocondition is True:
@@ -258,11 +254,10 @@ def get_condition(
     value2,
     key=None,
     OrExtend=[],
-    mapinlist=False,
     nomap=None,
     parse_value=True,
 ):
-    def _get_value_data(cond_name, value, mapinlist, nomap):
+    def _get_value_data(cond_name, value, nomap):
         key_name = value
 
         if isinstance(value, FindInMap):
@@ -292,11 +287,7 @@ def get_condition(
             value_map = Select(select_index, select_value_map)
         elif value in list(cfg.fixedvalues) + cfg.mappedvalues:
             value_param = Ref(value)
-            # Used new param "mapinlist" when you have a mapped value in a list
-            # but multiple values as override parameters
-            if mapinlist:
-                value_map = get_endvalue(mapinlist[0], mapinlist=mapinlist[1])
-            elif nomap:
+            if nomap:
                 # if nomap need to avoid checking that value does exist in mappedvalues
                 value_map = get_endvalue(value, no_check_for_mappedvalues=True)
             else:
@@ -339,11 +330,11 @@ def get_condition(
     override_state = cfg.no_override
     do_no_override(True)
 
-    key, value1_param, value1_map = _get_value_data(cond_name, key, mapinlist, nomap)
+    key, value1_param, value1_map = _get_value_data(cond_name, key, nomap)
 
     if parse_value:
         value2, value2_param, value2_map = _get_value_data(
-            cond_name, value2, mapinlist=False, nomap=None
+            cond_name, value2, nomap=None
         )
     else:
         value2_param = value2_map = value2
