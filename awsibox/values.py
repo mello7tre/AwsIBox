@@ -441,19 +441,6 @@ def get_condition(
     return condition
 
 
-def get_resvalue(resname, propname):
-    res = cfg.Resources[resname]
-
-    loc = propname.find(".")
-    while loc > 0:
-        prop = propname[0:loc]
-        res = getattr(res, prop)
-        propname = propname[loc + 1 :]
-        loc = propname.find(".")
-
-    return getattr(res, propname)
-
-
 # check if value start with python method and use ibox_eval to run code
 def value_by_ibox_eval(value):
     if isinstance(value, list):
