@@ -3,7 +3,8 @@ from troposphere import cloudformation, Ref
 
 from .. import cfg
 from ..cfg_instance_types import INSTANCE_LIST, EPHEMERAL_MAP
-from ..shared import get_endvalue, add_obj, auto_get_props, value_by_ibox_eval
+from ..values import get_endvalue, value_by_ibox_eval
+from ..populate import populate, add_obj
 
 
 def mapping_EnvRegion():
@@ -95,7 +96,7 @@ def CFM_CustomResourceReplicator(key):
     R_Replicator = cloudformation.CustomResource(
         "CloudFormationCustomResourceStackReplicator"
     )
-    auto_get_props(R_Replicator)
+    populate(R_Replicator)
 
     for p, v in cfg.Parameters.items():
         if not p.startswith("Env"):

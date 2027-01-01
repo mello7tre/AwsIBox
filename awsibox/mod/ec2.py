@@ -13,15 +13,14 @@ from troposphere import (
 )
 
 from .. import cfg
-from ..shared import (
+from ..values import (
     get_expvalue,
-    auto_get_props,
-    get_condition,
-    add_obj,
-    import_user_data,
     get_dictvalue,
     get_endvalue,
 )
+from ..populate import populate, add_obj
+from ..helpers import import_user_data
+from ..values import get_condition
 
 
 def EC2_LaunchTemplate(key):
@@ -50,7 +49,7 @@ def EC2_LaunchTemplate(key):
     )
 
     LaunchTemplateData = ec2.LaunchTemplateData("LaunchTemplateData")
-    auto_get_props(
+    populate(
         LaunchTemplateData,
         "LaunchTemplateData",
         res_obj_type="AWS::EC2::LaunchTemplate",
@@ -169,10 +168,10 @@ def SG_SecurityGroupRules(groupname, ingresses):
         if allowed_ip:
             for m, w in cfg.AllowedIp.items():
                 r_SGRule = ec2.SecurityGroupRule(resname, IpProtocol="tcp")
-                auto_get_props(
+                populate(
                     r_SGRule, **kwargs, res_obj_type="AWS::EC2::SecurityGroup"
                 )
-                auto_get_props(
+                populate(
                     r_SGRule, f"AllowedIp{m}", res_obj_type="AWS::EC2::SecurityGroup"
                 )
                 SecurityGroup_Rules.append(
@@ -181,7 +180,7 @@ def SG_SecurityGroupRules(groupname, ingresses):
 
         if not allowed_ip or allowed_ip_or_public:
             r_SGRule = ec2.SecurityGroupRule(resname, IpProtocol="tcp")
-            auto_get_props(r_SGRule, **kwargs, res_obj_type="AWS::EC2::SecurityGroup")
+            populate(r_SGRule, **kwargs, res_obj_type="AWS::EC2::SecurityGroup")
 
             if allowed_ip and allowed_ip_or_public:
                 r_SGRule.CidrIp = "0.0.0.0/0"
@@ -211,7 +210,7 @@ def SG_SecurityGroup(key):
 
         # resources
         r_SG = ec2.SecurityGroup(resname, VpcId=get_expvalue("VpcId"))
-        auto_get_props(
+        populate(
             r_SG,
             mapname=mapname,
             linked_obj_name=linked_obj_name,
@@ -281,8 +280,8 @@ def SG_SecurityGroupIngresses(key):
             if allowed_ip:
                 for m, w in cfg.AllowedIp.items():
                     r_SGI = ec2.SecurityGroupIngress(f"{resname}{m}", IpProtocol="tcp")
-                    auto_get_props(r_SGI, mapname)
-                    auto_get_props(r_SGI, f"AllowedIp{m}")
+                    populate(r_SGI, mapname)
+                    populate(r_SGI, f"AllowedIp{m}")
                     # current Condition if exist
                     sgi_condition = getattr(r_SGI, "Condition", None)
                     # set the base one
@@ -301,7 +300,7 @@ def SG_SecurityGroupIngresses(key):
                 continue
 
         r_SGI = ec2.SecurityGroupIngress(resname, IpProtocol="tcp")
-        auto_get_props(
+        populate(
             r_SGI,
             mapname,
             linked_obj_name=linked_obj_name,

@@ -1,7 +1,8 @@
 from troposphere import cloudfront
 
 from .. import cfg
-from ..shared import auto_get_props, add_obj, clf_compute_order
+from ..populate import populate, add_obj
+from ..helpers import clf_compute_order
 
 
 def CF_CloudFront(key):
@@ -31,5 +32,5 @@ def CF_CloudFront(key):
                 print(f"{n} {v}\n")
             print("##########CLF_COMPUTE_ORDER#########END#######")
 
-        auto_get_props(R_CloudFrontDistribution, mapname=resname)
+        populate(R_CloudFrontDistribution, mapname=resname)
         add_obj(R_CloudFrontDistribution)

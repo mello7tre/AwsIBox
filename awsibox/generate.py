@@ -1,7 +1,7 @@
 from troposphere import Template
 
 from . import cfg, __version__
-from .shared import stack_add_res
+from .populate import stack_add_res
 from .mod import joker
 
 

@@ -4,14 +4,8 @@ from troposphere import Output, Ref, And, Condition
 from .. import cfg, logger
 from ..RP import RP_to_cfg, merge_dict
 from ..tropo_override import Parameter
-from ..shared import (
-    auto_get_props,
-    add_obj,
-    do_no_override,
-    get_condition,
-    parse_ibox_key,
-    ibox_eval,
-)
+from ..populate import populate, add_obj
+from ..values import get_condition, ibox_eval, parse_ibox_key, do_no_override
 
 
 def Joker(key, module, cls):
@@ -115,7 +109,7 @@ def Joker(key, module, cls):
                 obj.Condition = resname
 
         # populate obj
-        auto_get_props(
+        populate(
             obj,
             mapname=mapname,
             indexname=n,
