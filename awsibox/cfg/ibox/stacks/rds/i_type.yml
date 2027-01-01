@@ -6,15 +6,15 @@ global:
     - Base:
         Parameters.IBOX_CUSTOM_OBJ:
           IBOX_PARAMETER:
-            - IBOX_MAPNAME.IBOX_RESNAME:
+            - IBOX_MAPNAME.IBOX_CUSTOM_OBJ_NAME:
                 Description: Empty for mapped value - none to disable
           IBOX_CONDITION:
-            - IBOX_MAPNAME.IBOX_RESNAME.Override:
-                get_condition("", "not_equals", f"{IBOX_MAPNAME}{IBOX_RESNAME}", "")
+            - IBOX_MAPNAME.IBOX_CUSTOM_OBJ_NAME.Override:
+                get_condition("", "not_equals", f"{IBOX_MAPNAME}{IBOX_CUSTOM_OBJ_NAME}", "")
           Value: >-
             If(
-              f"{IBOX_MAPNAME}{IBOX_RESNAME}Override",
-              get_endvalue(f"{IBOX_MAPNAME}{IBOX_RESNAME}"),
+              f"{IBOX_MAPNAME}{IBOX_CUSTOM_OBJ_NAME}Override",
+              get_endvalue(f"{IBOX_MAPNAME}{IBOX_CUSTOM_OBJ_NAME}"),
               get_endvalue(f"{IBOX_MAPNAME}{IBOX_CUSTOM_OBJ_INDEX}"))
         Parameters:
           character_set_server: utf8

@@ -36,13 +36,13 @@ global:
             # rename following line to enable Parameter/Output for every Alias
             Value.IBOX_PCO.DISABLED:
               IBOX_PARAMETER:
-                - IBOX_REFNAME.DistributionConfigAliases.IBOX_RESNAME:
+                - IBOX_CURMAP.IBOX_CUSTOM_OBJ_NAME:
                     Description: f"empty for mapped value"
               IBOX_OUTPUT:
-                - IBOX_REFNAME.DistributionConfigAliases.IBOX_RESNAME:
+                - IBOX_CURMAP.IBOX_CUSTOM_OBJ_NAME:
                     Condition: IBOX_REFNAME.Create
-                    Value: get_endvalue(f"{IBOX_REFNAME}DistributionConfigAliases{IBOX_RESNAME}")
-            Value: get_endvalue(f"{IBOX_REFNAME}DistributionConfigAliases{IBOX_RESNAME}")
+                    Value: get_endvalue(f"{IBOX_CURMAP}{IBOX_CUSTOM_OBJ_NAME}")
+            Value: get_endvalue(f"{IBOX_CURMAP}{IBOX_CUSTOM_OBJ_NAME}")
           CacheBehaviors:
             - IBOX_BASE: &cache_behavior
                 Compress: True

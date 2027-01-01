@@ -541,36 +541,37 @@ def populate(
                     n = n.replace("_", " ").title().replace(" ", "")
                 obj_title = n if is_dict else v
 
-                #cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_NAME = n
-                #cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_VALUE = v
+                cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_NAME = f"{propname}{n}"
+                cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_INDEX = f"{propname}{n_original}"
 
-                #_try_PCO_in_obj(base_rootdict)
-                #values[n_original] = ibox_eval(
+                _try_PCO_in_obj(base_rootdict)
+                value = ibox_eval(base_rootdict["Value"])
+                value_ex = ibox_eval(base_rootdict.get("ValuePrepend", "None"))
 
-                rootdict.update(base_rootdict)
-                obj = IBOX_Custom_Obj(obj_title)
-
-                # save IBOX_RESNAME and IBOX_MAPNAME
-                IBOX_RESNAME_SAVE = cfg.BUILD_ENVS.IBOX_RESNAME
-                IBOX_MAPNAME_SAVE = cfg.BUILD_ENVS.IBOX_MAPNAME
-                # set IBOX_RESNAME and IBOX_MAPNAME to call _populate like auto_get_props
-                cfg.BUILD_ENVS.IBOX_RESNAME = obj_title
-                cfg.BUILD_ENVS.IBOX_MAPNAME = f"{mapname}{propname}"
-                cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_INDEX = n_original
-                # populate OBJ
-                _populate(obj, rootdict=rootdict, mapname=cfg.BUILD_ENVS.IBOX_MAPNAME)
-                # restore IBOX_RESNAME and IBOX_MAPNAME
-                cfg.BUILD_ENVS.IBOX_RESNAME = IBOX_RESNAME_SAVE
-                cfg.BUILD_ENVS.IBOX_MAPNAME = IBOX_MAPNAME_SAVE
+#                rootdict.update(base_rootdict)
+#                obj = IBOX_Custom_Obj(obj_title)
+#
+#                # save IBOX_RESNAME and IBOX_MAPNAME
+#                IBOX_RESNAME_SAVE = cfg.BUILD_ENVS.IBOX_RESNAME
+#                IBOX_MAPNAME_SAVE = cfg.BUILD_ENVS.IBOX_MAPNAME
+#                # set IBOX_RESNAME and IBOX_MAPNAME to call _populate like auto_get_props
+#                cfg.BUILD_ENVS.IBOX_RESNAME = obj_title
+#                cfg.BUILD_ENVS.IBOX_MAPNAME = f"{mapname}{propname}"
+#                cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_INDEX = n_original
+#                # populate OBJ
+#                _populate(obj, rootdict=rootdict, mapname=cfg.BUILD_ENVS.IBOX_MAPNAME)
+#                # restore IBOX_RESNAME and IBOX_MAPNAME
+#                cfg.BUILD_ENVS.IBOX_RESNAME = IBOX_RESNAME_SAVE
+#                cfg.BUILD_ENVS.IBOX_MAPNAME = IBOX_MAPNAME_SAVE
 
                 if prop_is_dict:
-                    value = getattr(obj, "Value")
+                    #value = getattr(obj, "Value")
                     values[n_original] = value
                 else:
-                    value = getattr(obj, "Value")
+                    #value = getattr(obj, "Value")
 
                     # trick to prepend a value
-                    value_ex = getattr(obj, "ValuePrepend", None)
+                    #value_ex = getattr(obj, "ValuePrepend", None)
                     if value_ex:
                         values.append(value_ex)
 
@@ -812,6 +813,7 @@ def populate(
                     else:
                         # key value is a dict, get populated object
                         value = _get_obj(obj, key, propname, mapname)
+                        cfg.BUILD_ENVS.IBOX_CURMAP = mapname
                     if value is None:
                         if cfg.debug:
                             logger.error(f"Error processing KEY: {mapname}{propname}")
