@@ -526,9 +526,6 @@ def populate(
         def _proc_custom_obj(base_rootdict, key_value, mapname, propname, prop_is_dict):
             values = {} if prop_is_dict else []
 
-            if not base_rootdict:
-                base_rootdict = getattr(cfg, f"{mapname}IBOX_CUSTOM_OBJ{propname}")
-
             if isinstance(key_value, dict):
                 my_iter = iter(key_value.items())
                 is_dict = True
@@ -544,9 +541,11 @@ def populate(
                     n = n.replace("_", " ").title().replace(" ", "")
                 obj_title = n if is_dict else v
 
-                if isinstance(v, dict):
-                    v = v.get("Value", v)
-                    obj_title = f"{n}Value"
+                #cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_NAME = n
+                #cfg.BUILD_ENVS.IBOX_CUSTOM_OBJ_VALUE = v
+
+                #_try_PCO_in_obj(base_rootdict)
+                #values[n_original] = ibox_eval(
 
                 rootdict.update(base_rootdict)
                 obj = IBOX_Custom_Obj(obj_title)
