@@ -1,3 +1,4 @@
+import os
 from troposphere import (
     ec2,
     Ref,
@@ -11,16 +12,60 @@ from troposphere import (
     Join,
     Base64,
 )
-
-from .. import cfg
+from .. import cfg, logger
 from ..values import (
     get_expvalue,
     get_dictvalue,
     get_endvalue,
 )
 from ..populate import populate, add_obj
-from ..helpers import import_user_data
-from ..values import get_condition
+from ..values import get_condition, ibox_eval
+
+
+def import_user_data(name):
+    TK_IN_UDATA = "_IBOX_CODE_"
+    parent_dir_name = os.path.dirname(os.path.realpath(__file__))
+
+    udata_file_main = os.path.join(parent_dir_name, "..", f"user-data/{name}.sh")
+    udata_file_ext = os.path.join(os.getcwd(), f"lib/user-data/{name}.sh")
+
+    if os.path.basename(name).islower() and os.path.exists(udata_file_ext):
+        # for envrole external script
+        udata_file = udata_file_ext
+    else:
+        udata_file = udata_file_main
+
+    if not os.path.exists(udata_file):
+        return []
+
+    try:
+        with open(udata_file, "r") as f:
+            code_lines = f.read().splitlines(keepends=True)
+
+            file_lines = []
+            # parse code for Token IBOX CODE
+            for x in code_lines:
+                if x.startswith(cfg.EVAL_FUNCTIONS_IN_CFG):
+                    value = ibox_eval(x)
+                elif x.startswith(TK_IN_UDATA):
+                    value = '"'
+                elif TK_IN_UDATA in x:
+                    # parse Token in string
+                    tks = x.split(TK_IN_UDATA)
+                    file_lines.extend([f"{tks[0]}", ibox_eval(tks[1]), tks[2]])
+                    continue
+                else:
+                    value = "".join(x)
+
+                file_lines.append(value)
+
+            return file_lines
+
+    except IOError:
+        raise
+    except Exception as e:
+        logger.error(f"Error importing user-data {name}: {e}")
+        exit(1)
 
 
 def EC2_LaunchTemplate(key):
@@ -150,12 +195,12 @@ def SG_SecurityGroupRules(groupname, ingresses):
             # Trick to populate SecurityGroupIngress using Listeners
             sg_rootdict = {
                 "CidrIp": v.get("Access", "Public"),
-                "FromPort": v["LoadBalancerPort"]
-                if "LoadBalancerPort" in v
-                else v["Port"],
-                "ToPort": v["LoadBalancerPort"]
-                if "LoadBalancerPort" in v
-                else v["Port"],
+                "FromPort": (
+                    v["LoadBalancerPort"] if "LoadBalancerPort" in v else v["Port"]
+                ),
+                "ToPort": (
+                    v["LoadBalancerPort"] if "LoadBalancerPort" in v else v["Port"]
+                ),
             }
             kwargs = {"mapname": sg_rootdict}
         else:
@@ -168,9 +213,7 @@ def SG_SecurityGroupRules(groupname, ingresses):
         if allowed_ip:
             for m, w in cfg.AllowedIp.items():
                 r_SGRule = ec2.SecurityGroupRule(resname, IpProtocol="tcp")
-                populate(
-                    r_SGRule, **kwargs, res_obj_type="AWS::EC2::SecurityGroup"
-                )
+                populate(r_SGRule, **kwargs, res_obj_type="AWS::EC2::SecurityGroup")
                 populate(
                     r_SGRule, f"AllowedIp{m}", res_obj_type="AWS::EC2::SecurityGroup"
                 )

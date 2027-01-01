@@ -2,7 +2,33 @@ from troposphere import cloudfront
 
 from .. import cfg
 from ..populate import populate, add_obj
-from ..helpers import clf_compute_order
+
+
+def clf_compute_order(pattern):
+    base_ord = 1
+
+    for s, w in cfg.CLF_PATH_PATTERN_REPLACEMENT.items():
+        pattern = pattern.replace(w, s)
+
+    n_star = 0
+    for n, v in enumerate(pattern):
+        if v == "?":
+            base_ord += 0.0001
+        elif v == "*":
+            if len(pattern) == n + 1 and n_star != 0:
+                # v is last char but not the only star char
+                base_ord += 0.0005
+            elif n_star != 0:
+                base_ord -= 0.000001 * n
+            else:
+                base_ord += 1000 / n
+                n_star += 1
+        elif n_star != 0:
+            base_ord -= 0.001
+
+    cfg.dbg_clf_compute_order[pattern] = base_ord
+
+    return base_ord
 
 
 def CF_CloudFront(key):
