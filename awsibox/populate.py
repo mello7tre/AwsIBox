@@ -545,20 +545,11 @@ def populate(
                 obj_title = n if is_dict else v
 
                 if isinstance(v, dict):
-                    # Conf property can be used to process every keys in a different way,
-                    # Ex overriding Value key or adding IBOX_PARAMETER and so on...
-                    rootdict.update(v.get("Conf", {}))
                     v = v.get("Value", v)
                     obj_title = f"{n}Value"
 
                 rootdict.update(base_rootdict)
-                obj = IBOX_Custom_Obj(
-                    obj_title.translate(
-                        "".maketrans(
-                            {":": None, "/": None, "(": None, ")": None, '"': None}
-                        )
-                    )
-                )
+                obj = IBOX_Custom_Obj(obj_title)
 
                 # save IBOX_RESNAME and IBOX_MAPNAME
                 IBOX_RESNAME_SAVE = cfg.BUILD_ENVS.IBOX_RESNAME
@@ -690,6 +681,8 @@ def populate(
             )
             # finally update cfg object base key with configuration including mutiple objects
             getattr(cfg, lo_key).update(louc_cfg)
+
+        # Begin code _populate
 
         # Allowed object properties
         props = list(vars(obj)["propnames"])
